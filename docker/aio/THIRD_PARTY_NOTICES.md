@@ -1,6 +1,6 @@
 # Third-party notices
 
-The Shortener demo image includes unmodified Redis 8.8 executables copied from
+The Shortener All-in-One image includes unmodified Redis 8.8 executables copied from
 the Redis Docker Official Image. Redis 8.8 is available under a choice of the
 Redis Source Available License 2.0, Server Side Public License 1.0, or GNU
 Affero General Public License 3.0.

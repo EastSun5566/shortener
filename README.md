@@ -17,27 +17,28 @@
 
 ## Images
 
-| Image                                | Use case                                      |
-| ------------------------------------ | --------------------------------------------- |
-| `ghcr.io/eastsun5566/shortener`      | Production app; requires PostgreSQL and Redis |
-| `ghcr.io/eastsun5566/shortener-demo` | Single-container, temporary demo              |
+| Image                               | Use case                                                 |
+| ----------------------------------- | -------------------------------------------------------- |
+| `ghcr.io/eastsun5566/shortener`     | Production app with external PostgreSQL and Redis        |
+| `ghcr.io/eastsun5566/shortener-aio` | Temporary use with PostgreSQL and Redis in one container |
 
 ## Quick Start
 
-### Demo
+### Shortener All-in-One (AIO)
 
-Run everything in one container:
+Run Shortener with PostgreSQL and Redis in a single container.
 
 ```bash
 docker run --rm \
   -p 8080:8080 \
   -e JWT_SECRET="$(openssl rand -base64 32)" \
-  ghcr.io/eastsun5566/shortener-demo:2.0.0
+  ghcr.io/eastsun5566/shortener-aio:latest
 ```
 
 Open <http://localhost:8080>.
 
-Demo data is temporary and may be lost after a restart or redeploy. Do not use this image for production.
+Accounts and short links can be lost when the container is replaced or redeployed.
+For production, use the Docker Compose setup below.
 
 ### Production
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-image=${1:-shortener-demo:local}
-container=shortener-demo-smoke
+image=${1:-shortener-aio:local}
+container=shortener-aio-smoke
 port=10000
-jwt_secret=test-jwt-secret-key-for-demo-smoke-minimum-32-characters
+jwt_secret=test-jwt-secret-key-for-aio-smoke-minimum-32-characters
 
 cleanup() {
   docker rm --force --volumes "$container" >/dev/null 2>&1 || true
@@ -30,7 +30,7 @@ wait_for_health() {
     fi
     if [ "$attempt" -eq 180 ]; then
       docker logs "$container"
-      echo "Demo container did not become healthy" >&2
+      echo "AIO container did not become healthy" >&2
       exit 1
     fi
     sleep 1
@@ -43,7 +43,7 @@ wait_for_health
 test "$(docker exec "$container" node --version | cut -d. -f1)" = "v24"
 docker exec "$container" grep -q 'VERSION_CODENAME=trixie' /etc/os-release
 docker exec "$container" test -s /usr/share/doc/redis/LICENSE.txt
-docker exec "$container" test -s /usr/share/doc/shortener-demo/THIRD_PARTY_NOTICES.md
+docker exec "$container" test -s /usr/share/doc/shortener-aio/THIRD_PARTY_NOTICES.md
 postgres_version=$(docker exec "$container" postgres --version 2>&1)
 test "${postgres_version%%.*}" = 'postgres (PostgreSQL) 18'
 test "$(docker exec "$container" printenv PGDATA)" = '/var/lib/postgresql/18/docker'
@@ -80,7 +80,7 @@ curl --fail --silent "http://127.0.0.1:${port}/" | grep --ignore-case '<!doctype
 
 token=$(curl --fail --silent \
   --header 'content-type: application/json' \
-  --data '{"email":"demo-smoke@example.com","password":"Password123"}' \
+  --data '{"email":"aio-smoke@example.com","password":"Password123"}' \
   "http://127.0.0.1:${port}/register" | jq --raw-output '.token')
 test -n "$token"
 test "$token" != "null"
@@ -88,7 +88,7 @@ test "$token" != "null"
 shorten_url=$(curl --fail --silent \
   --header 'content-type: application/json' \
   --header "authorization: Bearer $token" \
-  --data '{"originalUrl":"https://example.com/demo-smoke"}' \
+  --data '{"originalUrl":"https://example.com/aio-smoke"}' \
   "http://127.0.0.1:${port}/links" | jq --raw-output '.shortenUrl')
 shorten_key=${shorten_url##*/}
 test -n "$shorten_key"
@@ -117,11 +117,12 @@ for attempt in $(seq 1 30); do
   fi
   if [ "$attempt" -eq 30 ]; then
     docker logs "$container"
-    echo "Demo container did not fail after invalid initialization." >&2
+    echo "AIO container did not fail after invalid initialization." >&2
     exit 1
   fi
   sleep 1
 done
 
 test "$(docker inspect --format '{{.State.ExitCode}}' "$container")" != "0"
-docker logs "$container" 2>&1 | grep -q 'JWT_SECRET must be at least 32 characters'
+init_logs=$(docker logs "$container" 2>&1)
+grep -q 'JWT_SECRET must be at least 32 characters' <<<"$init_logs"

@@ -56,12 +56,12 @@ ADD --checksum=sha256:50a5d4919e688fafc95ce9cf0055a46f74847517bcf08174bac811de23
   https://github.com/just-containers/s6-overlay/releases/download/v3.2.2.0/s6-overlay-aarch64.tar.xz \
   /s6-overlay-aarch64.tar.xz
 
-FROM postgres:18-trixie AS demo
+FROM postgres:18-trixie AS aio
 
 ARG TARGETARCH
 
-LABEL org.opencontainers.image.title="Shortener Demo"
-LABEL org.opencontainers.image.description="Ephemeral all-in-one demo of Shortener with PostgreSQL and Redis"
+LABEL org.opencontainers.image.title="Shortener All-in-One"
+LABEL org.opencontainers.image.description="Shortener with bundled PostgreSQL and Redis in one container for temporary use"
 LABEL org.opencontainers.image.source="https://github.com/EastSun5566/shortener"
 LABEL org.opencontainers.image.licenses="MIT AND AGPL-3.0-only"
 
@@ -100,7 +100,7 @@ RUN set -eux; \
   rm -rf /var/lib/apt/lists/*; \
   useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin redis; \
   useradd --system --user-group --create-home --home-dir /home/node --shell /usr/sbin/nologin node; \
-  mkdir -p /etc/shortener-demo; \
+  mkdir -p /etc/shortener-aio; \
   chown node:node /app
 
 COPY --from=base /usr/local/bin/node /usr/local/bin/node
@@ -111,10 +111,10 @@ COPY --chown=node:node --from=production-dependencies /app/server/node_modules .
 COPY --chown=node:node server/package.json ./server/package.json
 COPY --chown=node:node --from=build /app/server/dist ./server/dist
 COPY --chown=node:node --from=build /app/web/dist ./web/dist
-COPY docker/demo/redis.conf /etc/shortener-demo/redis.conf
-COPY docker/demo/THIRD_PARTY_NOTICES.md /usr/share/doc/shortener-demo/THIRD_PARTY_NOTICES.md
-COPY docker/demo/cont-init.d/ /etc/cont-init.d/
-COPY docker/demo/s6-rc.d/ /etc/s6-overlay/s6-rc.d/
+COPY docker/aio/redis.conf /etc/shortener-aio/redis.conf
+COPY docker/aio/THIRD_PARTY_NOTICES.md /usr/share/doc/shortener-aio/THIRD_PARTY_NOTICES.md
+COPY docker/aio/cont-init.d/ /etc/cont-init.d/
+COPY docker/aio/s6-rc.d/ /etc/s6-overlay/s6-rc.d/
 
 RUN chmod 0755 \
   /etc/cont-init.d/* \

@@ -50,8 +50,8 @@ jobs:
       - name: Build production image
         run: docker build --tag shortener:ci .
 
-      - name: Build demo image
-        run: docker build --target demo --tag shortener-demo:ci .
+      - name: Build AIO image
+        run: docker build --target aio --tag shortener-aio:ci .
 
       - name: Smoke test production image
         run: |
@@ -102,8 +102,8 @@ jobs:
           docker compose -f docker-compose.prod.yml stop --timeout 15 server
           test "$(docker inspect --format '{{.State.ExitCode}}' "$container_id")" = "0"
 
-      - name: Smoke test demo image
-        run: bash scripts/smoke-demo.sh shortener-demo:ci
+      - name: Smoke test AIO image
+        run: bash scripts/smoke-aio.sh shortener-aio:ci
 
       - if: failure()
         name: Print container logs
@@ -241,19 +241,23 @@ jobs:
           tags: ${{ steps.production-metadata.outputs.tags }}
           labels: ${{ steps.production-metadata.outputs.labels }}
 
-      - id: demo-metadata
+      - id: aio-metadata
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/eastsun5566/shortener-demo
+          images: ghcr.io/eastsun5566/shortener-aio
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+          labels: |
+            org.opencontainers.image.title=Shortener All-in-One
+            org.opencontainers.image.description=Shortener with bundled PostgreSQL and Redis in one container for temporary use
+            org.opencontainers.image.licenses=MIT AND AGPL-3.0-only
 
       - uses: docker/build-push-action@v7
         with:
           context: .
-          target: demo
+          target: aio
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ steps.demo-metadata.outputs.tags }}
-          labels: ${{ steps.demo-metadata.outputs.labels }}
+          tags: ${{ steps.aio-metadata.outputs.tags }}
+          labels: ${{ steps.aio-metadata.outputs.labels }}
