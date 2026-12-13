@@ -17,10 +17,13 @@
 
 ## Images
 
-| Image                               | Use case                                                 |
-| ----------------------------------- | -------------------------------------------------------- |
-| `ghcr.io/eastsun5566/shortener`     | Production app with external PostgreSQL and Redis        |
-| `ghcr.io/eastsun5566/shortener-aio` | Temporary use with PostgreSQL and Redis in one container |
+| Image                                      | Use case                                                 |
+| ------------------------------------------ | -------------------------------------------------------- |
+| `ghcr.io/eastsun5566/shortener:latest`     | Production app with external PostgreSQL and Redis        |
+| `ghcr.io/eastsun5566/shortener:latest-aio` | Temporary use with PostgreSQL and Redis in one container |
+
+To pin a release, use its version tag for the production image (for example,
+`2.0.3`) or add `-aio` for the All-in-One image (`2.0.3-aio`).
 
 ## Quick Start
 
@@ -32,7 +35,7 @@ Run Shortener with PostgreSQL and Redis in a single container.
 docker run --rm \
   -p 8080:8080 \
   -e JWT_SECRET="$(openssl rand -base64 32)" \
-  ghcr.io/eastsun5566/shortener-aio:latest
+  ghcr.io/eastsun5566/shortener:latest-aio
 ```
 
 Open <http://localhost:8080>.

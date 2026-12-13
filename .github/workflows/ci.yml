@@ -51,7 +51,7 @@ jobs:
         run: docker build --tag shortener:ci .
 
       - name: Build AIO image
-        run: docker build --target aio --tag shortener-aio:ci .
+        run: docker build --target aio --tag shortener:ci-aio .
 
       - name: Smoke test production image
         run: |
@@ -103,7 +103,7 @@ jobs:
           test "$(docker inspect --format '{{.State.ExitCode}}' "$container_id")" = "0"
 
       - name: Smoke test AIO image
-        run: bash scripts/smoke-aio.sh shortener-aio:ci
+        run: bash scripts/smoke-aio.sh shortener:ci-aio
 
       - if: failure()
         name: Print container logs
@@ -244,7 +244,8 @@ jobs:
       - id: aio-metadata
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/eastsun5566/shortener-aio
+          images: ghcr.io/eastsun5566/shortener
+          flavor: suffix=-aio,onlatest=true
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}

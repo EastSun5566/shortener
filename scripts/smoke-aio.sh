@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-image=${1:-shortener-aio:local}
+image=${1:-shortener:local-aio}
 container=shortener-aio-smoke
 port=10000
 jwt_secret=test-jwt-secret-key-for-aio-smoke-minimum-32-characters
